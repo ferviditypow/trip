@@ -84,8 +84,8 @@ main{padding:18px 0 40px}
 .cost{display:inline-block;margin-left:6px;font-size:13px;font-weight:700;color:var(--sea);white-space:nowrap}
 .wx{background:var(--paper);border-radius:14px;padding:12px 16px;margin-bottom:12px;border-left:4px solid var(--c)}
 .wxt{font-size:13px;color:var(--muted);font-weight:700}.wxm{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}.wxm b{font-size:20px}.wxm span{font-size:17px;white-space:nowrap}
-.wxs{font-size:13px;color:var(--muted);margin-top:2px}.wxb{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:6px}
-.wxe,.wxc,.wxf button{min-height:36px;padding:4px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-size:14px;font-weight:700;cursor:pointer}
+.wxs{font-size:13px;color:var(--muted);margin-top:2px}.wxu{background:var(--c)!important;color:#fff;border-color:var(--c)!important}.wxu:disabled{opacity:.6}.wxb{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:6px}
+.wxe,.wxc,.wxu,.wxf button{min-height:36px;padding:4px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-size:14px;font-weight:700;cursor:pointer}
 .wxf{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.wxf input{font:inherit;font-size:16px;padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:96px}.wxf input[name=w]{width:180px}
 .pl{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.pb{min-height:44px;padding:6px 16px;border-radius:12px;border:2px solid var(--c);background:var(--bg);color:var(--c);font-weight:700;font-size:15px;cursor:pointer}.pb.on{background:var(--c);color:#fff}.pb:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .hr{margin:-2px 0 0 114px;font-size:14px;color:var(--muted)}
@@ -322,12 +322,25 @@ function drawDays(){
 
 let WX={days:{}};try{WX=JSON.parse(document.getElementById('wx').textContent)}catch(e){}
 const wxMan=()=>{try{return JSON.parse(localStorage.getItem('oki-wx')||'{}')}catch(e){return {}}};
+const wxLive=()=>{try{return JSON.parse(localStorage.getItem('oki-wx-live')||'null')}catch(e){return null}};
+const WXDATE={d1:'2026-12-17',d2:'2026-12-18',d3:'2026-12-19'};
+const WXCODE=c=>c===0?'晴':c<=2?'晴時多雲':c===3?'陰':c<=48?'霧':c<=55?'毛毛雨':c<=57?'凍雨':c<=65?(c===65?'大雨':'雨'):c<=67?'凍雨':c<=77?'雪':c<=81?'陣雨':c===82?'強陣雨':c<=86?'陣雪':'雷雨';
+async function wxFetch(){
+  const u='https://api.open-meteo.com/v1/forecast?latitude=26.2158&longitude=127.6890&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo&start_date=2026-12-17&end_date=2026-12-19';
+  const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error('http '+r.status);
+  const j=await r.json(),d=j.daily,days={};
+  for(const [id,dt] of Object.entries(WXDATE)){const i=d.time.indexOf(dt);if(i<0)continue;
+    days[id]={w:WXCODE(d.weather_code[i]),hi:Math.round(d.temperature_2m_max[i]),lo:Math.round(d.temperature_2m_min[i]),pop:d.precipitation_probability_max[i]??'–'}}
+  if(!Object.keys(days).length)throw new Error('no data');
+  const now=new Date(),t=now.toLocaleString('zh-TW',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
+  try{localStorage.setItem('oki-wx-live',JSON.stringify({updated:t,days}));localStorage.removeItem('oki-wx')}catch(x){}
+}
 function wxCard(id){
-  const m=wxMan()[id],f=WX.days&&WX.days[id],w=m||f;
+  const m=wxMan()[id],L=wxLive(),lv=L&&L.days&&L.days[id],f=WX.days&&WX.days[id],w=m||lv||f;
   let body;
-  if(w){body=`<div class="wxm"><b>${esc(w.w)}</b><span>${esc(w.lo)}–${esc(w.hi)}°C</span><span>降雨 ${esc(w.pop)}%</span></div><div class="wxs">${m?'你手動輸入的':`${esc(WX.source||'')} ${esc(WX.updated||'')} 發布${f.rel?`・可信度 ${esc(f.rel)}（A 最準、E 最不準）`:''}`}</div>`}
+  if(w){body=`<div class="wxm"><b>${esc(w.w)}</b><span>${esc(w.lo)}–${esc(w.hi)}°C</span><span>降雨 ${esc(w.pop)}%</span></div><div class="wxs">${m?'你手動輸入的':lv?`沖繩時間 ${esc(L.updated)} 抓的最新預報（Open-Meteo）`:`${esc(WX.source||'')} ${esc(WX.updated||'')} 發布${f.rel?`・可信度 ${esc(f.rel)}（A 最準、E 最不準）`:''}`}</div>`}
   else body=`<div class="wxm"><b>預報還沒出來</b><span>12 月平均約 17–22°C</span></div><div class="wxs">大約出發前 10 天會有預報，每天早上會自動更新</div>`;
-  return `<div class="wx" data-d="${id}"><div class="wxt">天氣</div>${body}<div class="wxb"><a class="gl" href="${esc(WX.url||'https://tenki.jp/forecast/10/50/9110/47201/10days.html')}" target="_blank" rel="noopener">看最新預報 ↗</a><button class="wxe" data-d="${id}">手動更新</button>${m?`<button class="wxc" data-d="${id}">改回自動</button>`:''}</div>
+  return `<div class="wx" data-d="${id}"><div class="wxt">天氣</div>${body}<div class="wxb"><a class="gl" href="${esc(WX.url||'https://tenki.jp/forecast/10/50/9110/47201/10days.html')}" target="_blank" rel="noopener">看最新預報 ↗</a><button class="wxu" data-d="${id}">更新天氣</button><button class="wxe" data-d="${id}">自己輸入</button>${m?`<button class="wxc" data-d="${id}">改回自動</button>`:''}</div>
   <form class="wxf" data-d="${id}" hidden><input name="w" placeholder="天氣，如：晴時々曇" value="${esc(w?w.w:'')}"><input name="lo" type="number" placeholder="低溫" value="${esc(w?w.lo:'')}"><input name="hi" type="number" placeholder="高溫" value="${esc(w?w.hi:'')}"><input name="pop" type="number" placeholder="降雨%" value="${esc(w?w.pop:'')}"><button>儲存</button></form></div>`;
 }
 
@@ -368,7 +381,7 @@ function pick(k,btn){
 }
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;show(b.dataset.v);vb={...BASE};drawMap();const tg=b.dataset.v==='tips'?$('#tipsView'):$('#planView');tg.style.scrollMarginTop=($('.tabs').offsetHeight+8)+'px';requestAnimationFrame(()=>tg.scrollIntoView({behavior:'smooth',block:'start'}))});
 $('#days').addEventListener('submit',e=>{const f=e.target.closest('.wxf');if(!f)return;e.preventDefault();const m=wxMan(),v=Object.fromEntries(new FormData(f));if(!v.w){return}m[f.dataset.d]=v;try{localStorage.setItem('oki-wx',JSON.stringify(m))}catch(x){}drawDays()});
-$('#days').addEventListener('click',e=>{const we=e.target.closest('.wxe');if(we){const f=we.closest('.wx').querySelector('.wxf');f.hidden=!f.hidden;return}const wc=e.target.closest('.wxc');if(wc){const m=wxMan();delete m[wc.dataset.d];try{localStorage.setItem('oki-wx',JSON.stringify(m))}catch(x){}drawDays();return}const q=e.target.closest('.pb');if(q){plan=q.dataset.p;try{localStorage.setItem('oki-plan',plan)}catch(x){}sel=null;drawMap();drawDays();return}const b=e.target.closest('.st');if(!b)return;if(b.classList.contains('on')){b.classList.remove('on');sel=null;drawMap();return}pick(b.dataset.k,b)});
+$('#days').addEventListener('click',async e=>{const wu=e.target.closest('.wxu');if(wu){const bs=[...document.querySelectorAll('.wxu')];bs.forEach(b=>{b.disabled=true;b.textContent='更新中…'});try{await wxFetch();drawDays()}catch(x){bs.forEach(b=>{b.disabled=false;b.textContent='抓不到，再按一次'})}return}const we=e.target.closest('.wxe');if(we){const f=we.closest('.wx').querySelector('.wxf');f.hidden=!f.hidden;return}const wc=e.target.closest('.wxc');if(wc){const m=wxMan();delete m[wc.dataset.d];try{localStorage.setItem('oki-wx',JSON.stringify(m))}catch(x){}drawDays();return}const q=e.target.closest('.pb');if(q){plan=q.dataset.p;try{localStorage.setItem('oki-plan',plan)}catch(x){}sel=null;drawMap();drawDays();return}const b=e.target.closest('.st');if(!b)return;if(b.classList.contains('on')){b.classList.remove('on');sel=null;drawMap();return}pick(b.dataset.k,b)});
 $('#map').addEventListener('click',e=>{const g=e.target.closest('g[data-k]');if(g)pick(g.dataset.k)});
 $('#todo').addEventListener('change',e=>{const i=e.target.dataset.t;let done={};try{done=JSON.parse(localStorage.getItem('oki-todo')||'{}')}catch(x){}done[i]=e.target.checked;try{localStorage.setItem('oki-todo',JSON.stringify(done))}catch(x){}e.target.closest('.ck').classList.toggle('done',e.target.checked)});
 {let lw=0;const mro=new ResizeObserver(()=>{const w=$('#map').clientWidth;if(w&&Math.abs(w-lw)>20){lw=w;drawMap()}});mro.observe($('#map'))}
