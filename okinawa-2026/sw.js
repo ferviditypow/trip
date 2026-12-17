@@ -1,5 +1,5 @@
 /* 沖繩行程：離線用的 service worker。有網路先拿最新版並更新快取，沒網路用快取。 */
-const VERSION='2026-12-17-3', CACHE='oki-'+VERSION, FONTS='oki-fonts';
+const VERSION='2026-12-17-4', CACHE='oki-'+VERSION, FONTS='oki-fonts';
 const FILES=['./','index.html','manifest.webmanifest','icons/icon3-192.png','icons/icon3-512.png','icons/maskable3-512.png','icons/apple3-180.png','icons/favicon3-64.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('oki-')&&k!==CACHE&&k!==FONTS)await caches.delete(k);await self.clients.claim()})())});

@@ -106,6 +106,10 @@ main{padding:18px 0 40px}
 .tips{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:800px){.tips{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .box{background:var(--paper);border-radius:16px;padding:16px 18px}
+.shopAdd{display:flex;gap:8px;margin:4px 0 8px}.shopAdd input{flex:1;font:inherit;font-size:16px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.shopAdd button{min-height:44px;padding:6px 16px;border-radius:10px;border:0;background:var(--sea);color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+.shopRow{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.shopRow label{flex:1;display:flex;gap:10px;align-items:center;cursor:pointer}.shopRow input{width:22px;height:22px;accent-color:var(--sea)}
+.shopRow.done span{text-decoration:line-through;color:var(--muted)}.shopRow .x{border:0;background:none;font-size:20px;color:var(--muted);cursor:pointer;min-width:36px;min-height:36px}.shopNote{font-size:13px;color:var(--muted);margin:6px 0 0}
 .box h3{margin:0 0 8px;font-size:20px;font-weight:900}
 .hr2{display:block;font-size:14px;color:var(--muted);margin-top:2px}
 .gl{color:var(--sea);font-weight:700;font-size:14px;white-space:nowrap;text-decoration:none}.gl:hover{text-decoration:underline}
@@ -120,6 +124,9 @@ tfoot td{font-weight:900;border:0}
 </style>
   <div id="tipsView" hidden>
     <div class="tips">
+      <section class="box" id="shopBox"><h3>待購清單</h3>
+        <form id="shopAdd" class="shopAdd"><input id="shopIn" placeholder="輸入要買的東西" autocomplete="off"><button>加入</button></form>
+        <div id="shopList"></div><p class="shopNote">打勾＝買到了。資料存在這支手機，按 × 可刪除。</p></section>
       <section class="box"><h3>出發前待辦</h3><div id="todo"></div></section>
       <section class="box"><h3>計程車費估算（一台車）</h3>
         <table><thead><tr><th>路段</th><th class="n">日圓</th></tr></thead><tbody id="fare"></tbody><tfoot><tr><td>合計（約）</td><td class="n" id="fareSum"></td></tr></tfoot></table>
@@ -322,6 +329,17 @@ function wxCard(id){
   return `<div class="wx" data-d="${id}"><div class="wxt">天氣</div>${body}<div class="wxb"><a class="gl" href="${esc(WX.url||'https://tenki.jp/forecast/10/50/9110/47201/10days.html')}" target="_blank" rel="noopener">看最新預報 ↗</a><button class="wxe" data-d="${id}">手動更新</button>${m?`<button class="wxc" data-d="${id}">改回自動</button>`:''}</div>
   <form class="wxf" data-d="${id}" hidden><input name="w" placeholder="天氣，如：晴時々曇" value="${esc(w?w.w:'')}"><input name="lo" type="number" placeholder="低溫" value="${esc(w?w.lo:'')}"><input name="hi" type="number" placeholder="高溫" value="${esc(w?w.hi:'')}"><input name="pop" type="number" placeholder="降雨%" value="${esc(w?w.pop:'')}"><button>儲存</button></form></div>`;
 }
+
+const SHOP0=[['內衣',0],['牙線',0],['牙刷',0],['暈機藥',0]];
+const shopGet=()=>{try{const v=JSON.parse(localStorage.getItem('oki-shop'));if(Array.isArray(v))return v}catch(e){}return SHOP0.map(x=>x.slice())};
+const shopSet=v=>{try{localStorage.setItem('oki-shop',JSON.stringify(v))}catch(e){}};
+let SHOP=shopGet();
+function drawShop(){const el=document.getElementById('shopList');if(!el)return;
+  el.innerHTML=SHOP.length?SHOP.map((x,i)=>`<div class="shopRow ${x[1]?'done':''}"><label><input type="checkbox" data-s="${i}" ${x[1]?'checked':''}><span>${esc(x[0])}</span></label><button class="x" data-x="${i}" aria-label="刪除">×</button></div>`).join(''):'<p class="shopNote">清單是空的</p>'}
+document.getElementById('shopAdd').addEventListener('submit',e=>{e.preventDefault();const i=document.getElementById('shopIn'),t=i.value.trim();if(!t)return;SHOP.push([t,0]);shopSet(SHOP);i.value='';drawShop()});
+document.getElementById('shopList').addEventListener('change',e=>{const i=e.target.dataset.s;if(i==null)return;SHOP[i][1]=e.target.checked?1:0;shopSet(SHOP);drawShop()});
+document.getElementById('shopList').addEventListener('click',e=>{const b=e.target.closest('.x');if(!b)return;SHOP.splice(+b.dataset.x,1);shopSet(SHOP);drawShop()});
+drawShop();
 function drawTips(){
   let done={};try{done=JSON.parse(localStorage.getItem('oki-todo')||'{}')}catch(e){}
   $('#todo').innerHTML=TODO.map((t,i)=>`<label class="ck ${done[i]?'done':''}"><input type="checkbox" data-t="${i}" ${done[i]?'checked':''}><span>${esc(t)}</span></label>`).join('');
