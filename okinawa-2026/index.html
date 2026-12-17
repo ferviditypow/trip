@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>沖繩三天兩夜</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2a9d8f">
+<link rel="icon" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="沖繩行程">
+
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 輕鬆、實用的旅途小冊，一眼看懂今天去哪
+   IDEA: 沖繩的紅瓦屋頂與海：一張手繪路線圖配一張行程表
+   PICTURE: 那霸周邊示意地圖，每天的路線與編號圓點
+   COLOUR/TYPE: 白底、紅瓦 #d2432f、海色 #1497a3、陽光黃；Noto Sans TC
+   LAYOUT: 上方日期分頁，左地圖右時間軸，手機上下堆疊 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1a1d);--paper:light-dark(#f4f8f8,#172529);--ink:light-dark(#13242a,#e8f0f0);--muted:light-dark(#566a70,#9fb3b7);--line:light-dark(#dbe5e6,#2a3c41);--red:#3f7fa8;--sea:#2a9d8f;--road:light-dark(#ead9b5,#3a4740);--hd:light-dark(#dcefec,#173033);--hdink:light-dark(#173f42,#d8efec);--sun:#e0a100;--seaf:light-dark(#d6eef0,#123b42);--land:light-dark(#fbf6ec,#1d2a26)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+button{font-family:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:linear-gradient(120deg,var(--hd),light-dark(#e3eef6,#16283a));color:var(--hdink);padding:22px 0 18px;border-bottom:1px solid var(--line)}
+.pwaInstall{min-height:40px;padding:6px 16px;border-radius:999px;border:0;background:var(--sea);color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+.pwaState{font-size:14px;font-weight:700}.pwaTip{font-size:14px;margin:8px 0 0}
+.top h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0 0 6px;font-weight:900;text-wrap:balance}
+.top p{margin:0;opacity:.92;font-size:15px}
+.fl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.fl span{background:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.08));border:1px solid light-dark(#c3dedb,#2e4b4f);border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:6px;padding-top:10px;padding-bottom:10px;overflow-x:auto}
+.tab{flex:none;min-height:44px;border:2px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 16px;font-size:15px;font-weight:700;cursor:pointer}
+.tab.on{color:#fff;border-color:var(--c);background:var(--c)}
+.tab:focus-visible,.st:focus-visible,.ck input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+</style>
+<header class="top"><div class="wrap">
+  <h1>沖繩三天兩夜・不租車</h1>
+  <p>住沖繩逸之彩溫泉渡假飯店（牧志站旁）・單軌＋計程車・漁港、海景咖啡、瀨長島慢慢晃・2026/12/17–12/19</p>
+  <div class="fl"><span>去 JX312 台中 17:00 → 那霸 19:30</span><span>回 JX313 那霸 20:30 → 台中 21:20</span></div>
+  <div class="fl" style="margin-top:10px"><button class="pwaInstall" hidden>安裝成 App</button><span class="pwaState" hidden></span></div>
+  <p class="pwaTip" hidden>iPhone：用 Safari 打開，按下方「分享」→「加入主畫面」。Android：Chrome 右上角「⋮」→「安裝應用程式」或「加到主畫面」。</p>
+
+</div></header>
+<nav class="tabs"><div class="wrap" id="tabs"></div></nav>
+
+<style>
+main{padding:18px 0 40px}
+.grid{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.mapbox{position:sticky;top:76px;align-self:start}}
+.mapbox{background:var(--seaf);border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.fig{position:relative;aspect-ratio:600/640;max-height:72vh;margin:0 auto}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.fig svg.drag{cursor:grabbing}
+.zm{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px;z-index:2}
+.zm button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:22px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.zm button:focus-visible{outline:3px solid var(--sun)}
+.lg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-bottom:4px;color:var(--ink)}.lg span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.lg i{display:inline-block}.lg .sq{width:12px;height:12px;border-radius:3px;background:var(--ink)}.lg .dot{width:12px;height:12px;border-radius:50%;background:var(--red)}.lg .rl{width:22px;border-top:3px dashed var(--sea)}.lg .dl{width:22px;border-top:2px dashed var(--muted)}.lg .rd{width:22px;height:5px;border-radius:3px;background:var(--road)}
+.cap{font-size:13px;color:var(--muted);padding:8px 14px;background:var(--bg);border-top:1px solid var(--line)}
+.sum{display:flex;flex-wrap:wrap;gap:8px 18px;background:var(--paper);border-radius:14px;padding:12px 16px;margin-bottom:12px}
+.sum b{font-size:20px;white-space:nowrap}.sum small{display:block;color:var(--muted);font-size:13px}
+.day h2{font-size:24px;margin:6px 0 2px;font-weight:900}
+.day .sub{color:var(--muted);margin:0 0 10px;font-size:15px}
+.tl{list-style:none;margin:0;padding:0}
+.st{display:grid;grid-template-columns:62px 30px minmax(0,1fr);gap:0 10px;width:100%;text-align:left;background:none;border:0;padding:10px 6px;border-radius:12px;cursor:pointer}
+.st:hover{background:var(--paper)}.st.on{background:var(--paper);box-shadow:inset 3px 0 0 var(--c)}
+.tm{font-weight:900;font-size:17px;white-space:nowrap;padding-top:2px}
+.no{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:900;color:#fff;background:var(--c)}
+.no.mv{background:none;color:var(--muted);border:2px dashed var(--line)}
+.nm{font-weight:700;font-size:17px}
+.ds{grid-column:3;color:var(--muted);font-size:15px;margin-top:2px}
+.st.on .ds{color:var(--ink)}
+.cost{display:inline-block;margin-left:6px;font-size:13px;font-weight:700;color:var(--sea);white-space:nowrap}
+.wx{background:var(--paper);border-radius:14px;padding:12px 16px;margin-bottom:12px;border-left:4px solid var(--c)}
+.wxt{font-size:13px;color:var(--muted);font-weight:700}.wxm{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}.wxm b{font-size:20px}.wxm span{font-size:17px;white-space:nowrap}
+.wxs{font-size:13px;color:var(--muted);margin-top:2px}.wxb{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:6px}
+.wxe,.wxc,.wxf button{min-height:36px;padding:4px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-size:14px;font-weight:700;cursor:pointer}
+.wxf{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.wxf input{font:inherit;font-size:16px;padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:96px}.wxf input[name=w]{width:180px}
+.pl{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.pb{min-height:44px;padding:6px 16px;border-radius:12px;border:2px solid var(--c);background:var(--bg);color:var(--c);font-weight:700;font-size:15px;cursor:pointer}.pb.on{background:var(--c);color:#fff}.pb:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.hr{margin:-2px 0 0 114px;font-size:14px;color:var(--muted)}
+.alt{margin:0 0 10px 114px;background:var(--paper);border-radius:12px;padding:6px 12px;font-size:15px}.alt summary{cursor:pointer;font-weight:700;color:var(--red);min-height:32px;display:flex;align-items:center}.alt ul{margin:4px 0 6px;padding-left:18px}.alt li{margin:6px 0}
+@media(max-width:600px){.hr,.gm,.alt{margin-left:0}}
+.gm{display:inline-block;margin:0 0 6px 114px;font-size:14px;font-weight:700;color:var(--sea);text-decoration:none;padding:4px 0}.gm:hover{text-decoration:underline}
+.tip{grid-column:3;display:none;margin-top:6px;font-size:15px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.st.on .tip{display:block}
+</style>
+<main class="wrap">
+  <div class="grid" id="planView">
+    <div class="mapbox"><div class="fig"><svg id="map" viewBox="0 0 600 640" role="img" aria-label="那霸周邊行程示意地圖"></svg>
+        <div class="zm"><button id="zin" aria-label="放大">+</button><button id="zout" aria-label="縮小">−</button><button id="zre" aria-label="重設地圖" style="font-size:15px">全圖</button></div></div>
+      <div class="cap"><div class="lg"><span><i class="sq"></i>飯店・機場</span><span><i class="dot"></i>景點・店家（數字＝當天順序）</span><span><i class="rl"></i>單軌</span><span><i class="dl"></i>當天移動順序（直線示意）</span><span><i class="rd"></i>主要道路</span></div>示意地圖，位置為大略相對位置。拖曳移動、滾輪或兩指縮放；放大後顯示單軌站名與更多店名。導航請點各站的「Google 地圖」。</div></div>
+    <div id="days"></div>
+  </div>
+
+<style>
+.tips{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:800px){.tips{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.box{background:var(--paper);border-radius:16px;padding:16px 18px}
+.box h3{margin:0 0 8px;font-size:20px;font-weight:900}
+.hr2{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+.gl{color:var(--sea);font-weight:700;font-size:14px;white-space:nowrap;text-decoration:none}.gl:hover{text-decoration:underline}
+.box ul{margin:0;padding-left:20px}.box li{margin:4px 0}
+.ck{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}
+.ck input{width:22px;height:22px;margin-top:2px;accent-color:var(--sea);flex:none}
+.ck.done span{text-decoration:line-through;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+td.n,th.n{text-align:right;white-space:nowrap}
+tfoot td{font-weight:900;border:0}
+</style>
+  <div id="tipsView" hidden>
+    <div class="tips">
+      <section class="box"><h3>出發前待辦</h3><div id="todo"></div></section>
+      <section class="box"><h3>計程車費估算（一台車）</h3>
+        <table><thead><tr><th>路段</th><th class="n">日圓</th></tr></thead><tbody id="fare"></tbody><tfoot><tr><td>合計（約）</td><td class="n" id="fareSum"></td></tr></tfoot></table>
+        <p style="font-size:13px;color:var(--muted);margin:8px 0 0">依距離粗估的中間值，實際依路況跳表。2–4 人同車越多人越划算。</p></section>
+      <section class="box"><h3>沖繩逸之彩溫泉渡假飯店</h3><ul>
+        <li>那霸市牧志 3-18-33，單軌牧志站走約 2 分，國際通東端</li>
+        <li>有露天溫泉、晚上免費宵夜拉麵、浴衣租借；戶外泳池冬季不開放</li>
+        <li><b>已訂：12/17–19，好萊塢雙床房，2 人</b>；入住時現場另付住宿稅約 NT$124</li>
+        <li>入住 15:00，退房 11:00；早餐另外加購</li>
+        <li>最後一天退房後行李可寄放櫃台 <a class="gl" href="https://www.google.com/maps/search/?api=1&query=%E6%B2%96%E7%B8%84%E9%80%B8%E3%81%AE%E5%BD%A9%20%E6%B8%A9%E6%B3%89%E3%83%AA%E3%82%BE%E3%83%BC%E3%83%88%E3%83%9B%E3%83%86%E3%83%AB" target="_blank" rel="noopener">Google 地圖 ↗</a></li></ul></section>
+      <section class="box"><h3>交通小提醒</h3><ul>
+        <li>國際線出關後往國內線方向走，單軌站在 2 樓</li>
+        <li>單軌機場 → 牧志約 16 分、¥320，末班約 23:30，可刷交通 IC 卡或信用卡感應</li>
+        <li>計程車可用 Uber 或 GO 叫車，路邊也好攔</li>
+        <li>泊港漁市場 6:00 開門，沒有單軌，一早建議計程車約 10 分</li></ul></section>
+      <section class="box"><h3>12 月沖繩</h3><ul>
+        <li>白天約 17–22°C，海邊風大，帶薄外套</li>
+        <li>日落約 17:40，瀨長島面西，看夕陽最好</li>
+        <li>12/19 是週六，瀨長島下午人會比較多，露台座位早點佔</li></ul></section>
+      <section class="box"><h3>咖啡廳備選</h3><p style="margin:10px 0 4px;font-weight:700">國際通周邊（早上、隨時）</p><ul><li><b>HUU'S COFFEE</b>：國際通巷子裡的老公寓改建咖啡廳，早餐盤份量很足，可當 12/18 早午餐備案<span class="hr2">營業：7:00 開，早餐盤供應到 11:00</span> <a class="gl" href="https://www.google.com/maps/search/?api=1&query=HUU%27S%20COFFEE%20%E9%82%A3%E8%A6%87" target="_blank" rel="noopener">Google 地圖 ↗</a></li><li><b>トックリキワタ珈琲店</b>：牧志的木質調咖啡廳，有早午餐套餐，離飯店走路幾分鐘<span class="hr2">營業：10:00–19:00，週三、每月第 1・3・5 個週四休</span> <a class="gl" href="https://www.google.com/maps/search/?api=1&query=%E3%83%88%E3%83%83%E3%82%AF%E3%83%AA%E3%82%AD%E3%83%AF%E3%82%BF%E7%8F%88%E7%90%B2%E5%BA%97%20%E9%82%A3%E8%A6%87%E5%B8%82%E7%89%A7%E5%BF%971-2-11" target="_blank" rel="noopener">Google 地圖 ↗</a></li><li><b>COFFEE potohoto</b>：榮町市場內，Q Grader 店主自家烘焙，黑糖煉乳卡布奇諾<span class="hr2">營業：10:00–18:00（另一說到 19:00），週日休</span> <a class="gl" href="https://www.google.com/maps/search/?api=1&query=COFFEE%20potohoto%20%E6%A0%84%E7%94%BA%E5%B8%82%E5%A0%B4" target="_blank" rel="noopener">Google 地圖 ↗</a></li><li><b>珈琲屋台 ひばり屋</b>：巷弄裡的露天咖啡攤<span class="hr2">營業：10:30–19:00，不定休、壞天氣休</span> <a class="gl" href="https://www.google.com/maps/search/?api=1&query=%E7%8F%88%E7%90%B2%E5%B1%8B%E5%8F%B0%20%E3%81%B2%E3%81%B0%E3%82%8A%E5%B1%8B%20%E9%82%A3%E8%A6%87%E5%B8%82%E7%89%A7%E5%BF%973-9-26" target="_blank" rel="noopener">Google 地圖 ↗</a></li></ul><p style="margin:10px 0 4px;font-weight:700">港川（目前沒排進行程）</p><ul><li><b>oHacorté 港川本店</b>：水果塔名店<span class="hr2">營業：11:30–19:00，無公休</span> <a class="gl" href="https://www.google.com/maps/search/?api=1&query=oHacorte%20%E6%B8%AF%E5%B7%9D%E6%9C%AC%E5%BA%97%20%E6%B5%A6%E6%B7%BB%E5%B8%82%E6%B8%AF%E5%B7%9D2-17-1" target="_blank" rel="noopener">Google 地圖 ↗</a></li><li><b>ココロア カフェ</b>：外人住宅裡的白色夏威夷風咖啡廳，米粉鬆餅、布丁<span class="hr2">營業：11:00–18:00（L.O. 17:00），週三休</span> <a class="gl" href="https://www.google.com/maps/search/?api=1&query=%E3%82%B3%E3%82%B3%E3%83%AD%E3%82%A2%20%E3%82%AB%E3%83%95%E3%82%A7%20%E6%B5%A6%E6%B7%BB%E5%B8%82%E6%B8%AF%E5%B7%9D2-17-7" target="_blank" rel="noopener">Google 地圖 ↗</a></li></ul><p style="margin:10px 0 4px;font-weight:700">12/19・瀨長島（看海）</p><ul><li><b>HAMMOCK CAFE LA ISLA</b>：全店都是吊床座位，邊晃邊看海<span class="hr2">營業：11:00–21:00（L.O. 20:30），無公休</span> <a class="gl" href="https://www.google.com/maps/search/?api=1&query=%E3%83%8F%E3%83%B3%E3%83%A2%E3%83%83%E3%82%AF%E3%82%AB%E3%83%95%E3%82%A7%20%E3%83%A9%E3%83%BB%E3%82%A4%E3%82%B9%E3%83%A9%20%E7%80%AC%E9%95%B7%E5%B3%B6" target="_blank" rel="noopener">Google 地圖 ↗</a></li><li><b>SEE THE SEA</b>：專屬海邊露台看得到機場和夕陽，可訂位<span class="hr2">營業：11:00–21:00（L.O. 20:30），無公休</span> <a class="gl" href="https://www.google.com/maps/search/?api=1&query=SEE%20THE%20SEA%20select%20%26%20resort%20%E7%80%AC%E9%95%B7%E5%B3%B6" target="_blank" rel="noopener">Google 地圖 ↗</a></li><li><b>瀬長茶屋</b>：黑糖蜜綿綿冰<span class="hr2">營業：10:00–20:00（L.O. 19:30），無公休</span> <a class="gl" href="https://www.google.com/maps/search/?api=1&query=%E7%80%AC%E9%95%B7%E8%8C%B6%E5%B1%8B%20%E7%80%AC%E9%95%B7%E5%B3%B6" target="_blank" rel="noopener">Google 地圖 ↗</a></li></ul></section>
+      <section class="box"><h3>吃什麼（Tabelog 國際版可訂位）</h3><ul>
+        <li><b>暖暮拉麵 牧志店</b>（12/17 晚餐）：九州豚骨拉麵，不能訂位、常排隊<span class="hr2">營業：每天 11:00–24:00，不能刷卡</span> <a class="gl" href="https://www.google.com/maps/search/?api=1&query=%E3%83%A9%E3%83%BC%E3%83%A1%E3%83%B3%E6%9A%96%E6%9A%AE%20%E9%82%A3%E8%A6%87%E7%89%A7%E5%BF%97%E5%BA%97" target="_blank" rel="noopener">Google 地圖 ↗</a></li>
+        <li><b>琉球新麺 通堂 小祿本店</b>（拉麵備案）：單軌小祿站走 2–5 分，機場到飯店的路上，男味豚骨／女味鹽味<span class="hr2">營業：11:00–翌 0:30（L.O. 0:00）</span> <a class="gl" href="https://www.google.com/maps/search/?api=1&query=%E7%90%89%E7%90%83%E6%96%B0%E9%BA%BA%20%E9%80%9A%E5%A0%82%20%E5%B0%8F%E7%A6%84%E6%9C%AC%E5%BA%97" target="_blank" rel="noopener">Google 地圖 ↗</a></li>
+        <li><b>敘敘苑 歌町店</b>（已訂 12/18 18:30，2 人）：燒肉，每人約 ¥10,000＋5% 服務費，單軌歌町站走 3 分<span class="hr2">營業：11:30 起，收店 21:30 或 23:00</span> <a class="gl" href="https://www.google.com/maps/search/?api=1&query=%E5%8F%99%E3%80%85%E8%8B%91%20%E6%B2%96%E7%B8%84%E3%81%8A%E3%82%82%E3%82%8D%E3%81%BE%E3%81%A1%E5%BA%97" target="_blank" rel="noopener">Google 地圖 ↗</a></li>
+        <li><b>牛屋 國際通店</b>（牛排備案）：飯店步行 1 分，第一晚趕不上最後點餐<span class="hr2">營業：11:00–15:00、17:00–22:00（L.O. 21:15），12/29–1/2 休</span> <a class="gl" href="https://www.google.com/maps/search/?api=1&query=%E3%82%B9%E3%83%86%E3%83%BC%E3%82%AD%20%E5%B1%85%E9%85%92%E5%B1%8B%20%E7%89%9B%E5%B1%8B%20%E5%9B%BD%E9%9A%9B%E9%80%9A%E3%82%8A%E5%BA%97" target="_blank" rel="noopener">Google 地圖 ↗</a></li>
+        <li><b>たそかれ珈琲</b>：美榮橋站走 2 分，早午餐咖啡，不能訂位、只收現金<span class="hr2">營業：9:00 開門（收店時間沒查到）</span> <a class="gl" href="https://www.google.com/maps/search/?api=1&query=%E3%81%9F%E3%81%9D%E3%81%8B%E3%82%8C%E7%8F%88%E7%90%B2%20%E9%82%A3%E8%A6%87%E5%B8%82" target="_blank" rel="noopener">Google 地圖 ↗</a></li>
+        <li><b>うちなー茶屋ぶくぶく</b>：壺屋，ぶくぶく茶，不需訂位<span class="hr2">營業：11:00–18:00（L.O. 17:30），週二休</span> <a class="gl" href="https://www.google.com/maps/search/?api=1&query=%E3%81%86%E3%81%A1%E3%81%AA%E3%83%BC%E8%8C%B6%E5%B1%8B%E3%81%B6%E3%81%8F%E3%81%B6%E3%81%8F%20%E9%82%A3%E8%A6%87%E5%B8%82%E5%A3%BA%E5%B1%8B1-22-35" target="_blank" rel="noopener">Google 地圖 ↗</a></li>
+        <li><b>隱れ家カフェ清ちゃん</b>：港川海景咖啡，<a href="https://tabelog.com/en/okinawa/A4703/A470404/47011831/">Tabelog 頁面</a><span class="hr2">營業：11:00–17:00（另一說到 19:00），週日、週一休</span> <a class="gl" href="https://www.google.com/maps/search/?api=1&query=%E9%9A%A0%E3%82%8C%E5%AE%B6%E3%82%AB%E3%83%95%E3%82%A7%E6%B8%85%E3%81%A1%E3%82%83%E3%82%93%20%E6%B5%A6%E6%B7%BB%E5%B8%82%E6%B8%AF%E5%B7%9D543" target="_blank" rel="noopener">Google 地圖 ↗</a></li></ul></section>
+    </div>
+  </div>
+</main>
+
+<script id="wx" type="application/json">{"updated":"2026-12-16 10:00","source":"tenki.jp","url":"https://tenki.jp/forecast/10/50/9110/47201/10days.html","days":{"d1":{"w":"曇一時雨","hi":24,"lo":20,"pop":50,"rel":""},"d2":{"w":"雨時々曇","hi":24,"lo":20,"pop":80,"rel":""},"d3":{"w":"雨時々曇","hi":27,"lo":22,"pop":80,"rel":""}}}</script>
+<script>
+{
+const P={
+ air:{n:'那霸機場',la:26.2065,lo:127.6515,dx:0,dy:24,a:'middle',sq:1,q:'那覇空港 国際線ターミナル'},
+ hotel:{n:'逸之彩飯店',la:26.2170,lo:127.6935,dx:-10,dy:24,a:'end',sq:1,q:'沖縄逸の彩 温泉リゾートホテル 那覇市牧志3-18-33'},
+ danbo:{n:'暖暮拉麵 牧志店',la:26.2185,lo:127.6865,dx:-12,dy:-6,a:'end',q:'ラーメン暖暮 那覇牧志店 那覇市牧志2-16-10',h:'每天 11:00–24:00，不能刷卡（可用 PayPay 等條碼支付）'},
+ omoro:{n:'敘敘苑 歌町店',la:26.2235,lo:127.6975,dx:12,dy:-4,a:'start',q:'叙々苑 沖縄おもろまち店',h:'11:30 起，收店時間各網站寫 21:30 或 23:00，無公休'},
+ tomari:{n:'泊港漁市場',la:26.2295,lo:127.6805,dx:-12,dy:5,a:'end',q:'泊いゆまち 那覇市港町1-1-18',h:'6:00–18:00（各攤不同，越早越多）'},
+ minato:{n:'港川外人住宅',la:26.2565,lo:127.7175,dx:-13,dy:5,a:'end',q:'港川ステイツサイドタウン 浦添市',h:'各店不同，多為白天營業，傍晚陸續關門'},
+ kiyo:{n:'清ちゃん（海景咖啡）',la:26.2625,lo:127.7105,dx:-13,dy:-4,a:'end',q:'隠れ家カフェ清ちゃん 浦添市港川543',h:'11:00–17:00（另一說到 19:00），週日、週一休'},
+ tasoka:{n:'たそかれ珈琲',la:26.2198,lo:127.6848,dx:-12,dy:5,a:'end',hide:1,q:'たそかれ珈琲 那覇市牧志1-14-3',h:'9:00 開門（收店時間沒查到），只收現金'},
+ tsuboya:{n:'壺屋やちむん通り',la:26.2112,lo:127.6918,dx:12,dy:10,a:'start',hide:1,q:'壺屋やちむん通り 那覇市',h:'各店不同，多為白天營業'},
+ buku:{n:'ぶくぶく茶屋',la:26.2124,lo:127.6894,dx:-12,dy:12,a:'end',hide:1,q:'うちなー茶屋ぶくぶく 那覇市壺屋1-22-35',h:'11:00–18:00（L.O. 17:30），週二休'},
+ dfs:{n:'サンエー メインプレイス',la:26.2232,lo:127.6935,dx:0,dy:-16,a:'middle',hide:1,q:'サンエー那覇メインプレイス 那覇市おもろまち4-4-9',h:'9:00–22:00（1 樓食品館到 23:00），無公休'},
+ rokkan:{n:'rokkan COFFEE',la:26.2068,lo:127.6945,dx:12,dy:5,a:'start',q:'rokkan COFFEE CREATORS 那覇市樋川1-29-9',h:'6:00–18:00（2026 年 9 月官方 IG 寫每天營業；舊資料寫週日休，12/19 週六不受影響）'},
+ poto:{n:'榮町市場・potohoto',la:26.2183,lo:127.6992,dx:12,dy:16,a:'start',q:'COFFEE potohoto 栄町市場 那覇市安里388-1',h:'週一到週六 10:00–18:00（另一說到 19:00），週日休'},
+ pkmn:{n:'寶可夢中心 Okinawa',la:26.3155,lo:127.7955,off:1,q:'ポケモンセンターオキナワ イオンモール沖縄ライカム',h:'10:00–22:00（依商場公告）'},
+ makishi:{n:'第一牧志公設市場',la:26.2145,lo:127.6898,dx:12,dy:14,a:'start',hide:1,q:'第一牧志公設市場',h:'8:00–22:00（各店不同），12 月每天營業'},
+ senaga:{n:'瀨長島',la:26.1765,lo:127.6425,dx:0,dy:30,a:'middle',q:'瀬長島ウミカジテラス',h:'10:00–21:00（依店家不同），無公休'}
+};
+const X=lo=>(lo-127.628)*5600+12,Y=la=>(26.276-la)*5600+10;
+const gm=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+const D=[
+ {id:'d1',t:'12/17（四）',c:'var(--sea)',h:'抵達・國際通之夜',s:'晚上落地，搭單軌到飯店，放下行李去吃拉麵',stops:[
+  ['17:00','台中機場起飛','JX312，飛行約 1.5 小時',null,0],
+  ['19:30','抵達那霸機場','入境、領行李約 40–60 分鐘','air',0,'出關後往「国内線」方向走，單軌站在 2 樓。'],
+  ['20:30','單軌到牧志站','約 16 分、¥320，出站走 2 分就到飯店',null,1,'刷交通 IC 卡或信用卡感應進站，末班約 23:30。'],
+  ['21:00','入住逸之彩飯店','牧志站走約 2 分，國際通東端','hotel',0,'飯店有露天溫泉，晚上還有免費宵夜拉麵；如果不想出門，可以直接吃飯店的。'],
+  ['21:15','晚餐：暖暮拉麵 牧志店','九州豚骨拉麵，湯頭濃但收尾清爽，細麵可選硬度、辣度','danbo',0,'從飯店沿國際通往西走約 12 分，或計程車約 5 分。觀光客多、常排隊，晚上 9 點後通常比較好進。先在門口買食券，不收信用卡，帶現金。']]},
+ {id:'d2',t:'12/18（五）',c:'var(--red)',h:'咖啡早午餐 → 漁港 → 下午三選一 → 燒肉',s:'早上慢慢喝咖啡，11 點到漁港吃海鮮；下午 A、B 逛壺屋，C 去北中城的寶可夢中心；晚上都到歌町吃敘敘苑',plans:{A:'A 回飯店休息',B:'B 順遊榮町市場',C:'C 寶可夢中心'},stops:[
+  ['09:30','早午餐：たそかれ珈琲','美榮橋站旁的小咖啡店，招牌是自家火腿起司的庫克太太三明治','tasoka',0,'從飯店走約 12–15 分，或牧志站搭單軌 1 站到美榮橋站再走 2 分。9 點一開門就幾乎坐滿，建議準時到；不能刷卡，帶現金。'],
+  ['10:40','計程車往泊港漁市場','約 10 分',null,1,'',1250],
+  ['11:00','泊港漁市場（泊いゆまち）','鮪魚、海膽、生魚片，挑想吃的當午餐','tomari',0,'市場 6:00–18:00，約 23 個批發攤位，七成是鮪魚。有些攤只收現金。剛吃過早午餐，可以挑幾樣小份的就好。'],
+  ['12:15','計程車往壺屋','約 10 分',null,1,'',1250,'AB'],
+  ['12:30','壺屋やちむん通り','約 400 公尺的石板路，沿路是沖繩陶器窯元和選物店','tsuboya',0,'戰火沒波及的老街區，巷子裡很好拍。想動手可以預約陶藝體驗。',0,'AB'],
+  ['14:00','咖啡：うちなー茶屋ぶくぶく','喝沖繩傳統的泡泡茶「ぶくぶく茶」配琉球點心','buku',0,'壺屋 1-22-35，11:00–18:00（L.O. 17:30），週二公休。',0,'AB'],
+  ['15:30','回飯店休息，傍晚搭單軌到歌町','牧志 → 歌町 2 站','hotel',1,'',0,'A'],
+  ['15:00','走到榮町市場','壺屋往北走約 15 分',null,1,'',0,'B'],
+  ['15:20','榮町市場・COFFEE potohoto','昭和風老市場裡的小咖啡店，Q Grader 店主自家烘焙，招牌黑糖煉乳卡布奇諾','poto',0,'店內只有幾個座位，可外帶邊逛市場邊喝；豆子也可以買回家。',0,'B'],
+  ['16:10','安里站搭單軌到歌町','1 站，下車走 5 分',null,1,'',0,'B'],
+  ['16:30','サンエー那覇メインプレイス','那霸最大的購物中心＋沖繩在地超市，1 樓食品館伴手禮、泡盛、沖繩零食最齊','dfs',0,'歌町站走約 5 分，逛完走到敘敘苑也很近。服飾、雜貨、無印良品都在同一棟。',0,'AB'],
+  ['12:15','計程車往永旺夢樂城沖繩來客夢','約 35–45 分，走沖繩自動車道或國道 330 號',null,1,'也可以搭巴士：從旭橋站旁的那霸巴士總站搭往「イオンモール沖縄ライカム」的路線巴士，約 1 小時。',5500,'C'],
+  ['13:00','寶可夢中心 Okinawa','永旺夢樂城沖繩來客夢 1 樓，有沖繩限定的エイサー皮卡丘、琉舞皮卡丘，還有寶可夢卡牌區','pkmn',0,'整間商場約 200 家店，也有超市和美食街，可以一路逛到傍晚。週五下午人比週末少。',0,'C'],
+  ['17:00','計程車往歌町','約 40–50 分（傍晚可能塞車）；提早到可以先逛 San-A',null,1,'',5500,'C'],
+  ['18:30','敘敘苑 沖繩歌町店','已訂位：2 人、桌席（叙々苑 沖縄おもろまち店）','omoro',0,'從 San-A 走過去約 5 分。每人約 ¥10,000，另加 5% 服務費。'],
+  ['20:40','單軌回牧志','歌町 → 牧志 2 站，再走回飯店','hotel',1,'約 ¥260，或計程車約 10 分。']]},
+ {id:'d3',t:'12/19（六）',c:'var(--sun)',h:'睡飽 → 瀨長島待一整個下午',s:'早上慢慢來，中午帶行李去瀨長島，泡湯、吃東西、看飛機和夕陽',stops:[
+  ['08:30','走路或計程車往樋川','走約 15 分，計程車約 5 分',null,1],
+  ['09:00','早餐：rokkan COFFEE CREATORS','那霸人氣自家烘焙咖啡，早上就開，有吐司早餐','rokkan',0,'與儀十字路附近的小巷裡，吧台加長椅，座位不多；點單後才一杯杯磨豆手沖，要等一下。'],
+  ['10:00','回飯店收行李','走約 15 分','hotel',1],
+  ['10:20','備案：第一牧志公設市場','想買伴手禮再去，不去就在飯店多休息','makishi',0,'走路約 3 分。'],
+  ['11:00','退房，計程車往瀨長島','約 25 分，行李一起帶走',null,1,'瀨長島有沒有可放大行李的置物櫃沒查到，建議出發前問飯店或瀨長島飯店櫃台。',3000],
+  ['11:30','瀨長島 ウミカジテラス','白色階梯商場，約 30–40 家餐廳和小店，看海吃午餐','senaga',0,'塔可飯、沖繩甜甜圈（サーターアンダギー）、海邊露台座位。多數店 10:00–21:00。'],
+  ['14:00','琉球溫泉 龍神の湯','瀨長島飯店的天然溫泉，露天風呂看海，¥2,000（含毛巾）','senaga',0,'泡完在島上散步看飛機起降。',0,0,'琉球温泉 龍神の湯 瀬長島ホテル','6:00–24:00（最後入場 23:00），無公休'],
+  ['16:30','海景咖啡、等夕陽','找一家面海露台坐著，日落約 17:40','senaga',0],
+  ['18:00','計程車往機場','約 15 分',null,1,'',1500],
+  ['18:20','那霸機場報到','國際線航廈','air',0],
+  ['20:30','JX313 起飛','21:20 抵達台中',null,0]]}
+];
+const ALT={
+ ramen:[["琉球新麺 通堂 小祿本店","11:00–翌 0:30（L.O. 0:00）","琉球新麺 通堂 小禄本店","沖繩人氣拉麵，單軌小祿站（機場往市區第 3 站）走約 2–5 分；要吃這家就落地後先在小祿站下車"]],
+ naha_am:[["HUU'S COFFEE","7:00 開，早餐盤到 11:00","HUU'S COFFEE 那覇","國際通巷子裡，老公寓改建，早餐盤份量足"],["トックリキワタ珈琲店","10:00–19:00，週三、第 1・3・5 個週四休","トックリキワタ珈琲店 那覇市牧志1-2-11","飯店附近，有早午餐套餐"],["ALLY'S 58street COFFEE","6:30–17:00，無公休","ALLY'S 58street COFFEE 那覇市松山","國道 58 號旁，美榮橋站走約 10 分，空間大"]],
+ tsuboya:[["珈琲屋台 ひばり屋","10:30–19:00，不定休、壞天氣休","珈琲屋台 ひばり屋 那覇市牧志3-9-26","壺屋旁巷弄裡的露天咖啡攤"],["トックリキワタ珈琲店","10:00–19:00，週三、第 1・3・5 個週四休","トックリキワタ珈琲店 那覇市牧志1-2-11","往國際通方向走"],["COFFEE potohoto","10:00–18:00，週日休","COFFEE potohoto 栄町市場","榮町市場內自家烘焙，計程車約 5 分"]],
+ minato:[["oHacorté 港川本店","11:30–19:00，無公休","oHacorte 港川本店 浦添市港川2-17-1","港川外人住宅內的水果塔名店"],["ココロア カフェ","11:00–18:00（L.O. 17:00），週三休","ココロア カフェ 浦添市港川2-17-7","港川外人住宅內，夏威夷風、米粉鬆餅"]],
+ senaga:[["HAMMOCK CAFE LA ISLA","11:00–21:00（L.O. 20:30），無公休","ハンモックカフェ ラ・イスラ 瀬長島","全店吊床座位，看海"],["SEE THE SEA","11:00–21:00（L.O. 20:30），無公休","SEE THE SEA select & resort 瀬長島","海邊露台看機場和夕陽，可訂位"],["瀬長茶屋","10:00–20:00（L.O. 19:30），無公休","瀬長茶屋 瀬長島","黑糖蜜綿綿冰"]]
+};
+const ALTBY={'晚餐：暖暮拉麵 牧志店':'ramen','早午餐：たそかれ珈琲':'naha_am','早餐：rokkan COFFEE CREATORS':'naha_am','海景咖啡：隱れ家カフェ清ちゃん':'minato','咖啡：うちなー茶屋ぶくぶく':'tsuboya','瀨長島 ウミカジテラス':'senaga','海景咖啡、等夕陽':'senaga'};
+const altHtml=x=>{const a=ALT[ALTBY[x[1]]];if(!a)return '';return `<details class="alt"><summary>${ALTBY[x[1]]==='ramen'?'想改吃另一家？':'沒開或人太多？附近備案'}（${a.length}）</summary><ul>${a.map(r=>`<li><b>${esc(r[0])}</b>：${esc(r[3])}<span class="hr2">營業：${esc(r[1])}</span><a class="gl" href="${gm(r[2])}" target="_blank" rel="noopener">Google 地圖 ↗</a></li>`).join('')}</ul></details>`};
+const TODO=['行李：刮鬍刀','行李：牙刷 ×2','行李：牙線 ×2','行李：眼罩','行李：手機充電器（線＋插頭）','行李：吹風機（飯店房間有 Panasonic 離子吹風機，可不帶）','行李：雨傘或輕便雨衣（三天都可能下雨）','行李：護照、日圓現金、可感應的信用卡','行李：行動電源放隨身行李，不能托運','想去寶可夢中心就選 12/18 下午 C 線（在北中城村，不在那霸市區）','✓ 已訂：沖繩逸之彩飯店 12/17–19 好萊塢雙床房（入住時現場付住宿稅約 NT$124）','✓ 已訂：敘敘苑 歌町店 12/18 18:30，2 人桌席','準備現金：たそかれ珈琲不能刷卡','壺屋想做陶藝體驗才需要預約','問瀨長島能不能寄放大行李','準備交通 IC 卡或可感應的信用卡','換日圓現金（漁市場有些攤只收現金）'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let cur='all',sel=null,plan='A';try{plan=localStorage.getItem('oki-plan')||'A'}catch(e){}
+const vis=d=>d.stops.filter(x=>!x[7]||x[7].includes(plan));
+
+$('#tabs').innerHTML=[{id:'all',t:'全部行程',c:'var(--ink)'},...D,{id:'tips',t:'攻略與待辦',c:'var(--sea)'}].map(d=>`<button class="tab" data-v="${d.id}" style="--c:${d.c}">${esc(d.t)}</button>`).join('');
+
+const ST=[['那霸機場',26.2065,127.6515],['赤嶺',26.1935,127.6626],['小祿',26.1975,127.6655],['奧武山公園',26.2025,127.6715],['壺川',26.2075,127.6765],['旭橋',26.2125,127.6755],['縣廳前',26.2145,127.6795],['美榮橋',26.2205,127.6835],['牧志',26.2175,127.6915],['安里',26.2195,127.6955],['歌町',26.2225,127.6985],['古島',26.2305,127.7015],['市立病院前',26.2335,127.7075],['儀保',26.2245,127.7165],['首里',26.2185,127.7245]];
+const ROADS=[
+ {n:'國道58號',w:6,p:[[26.205,127.672],[26.2135,127.677],[26.222,127.6825],[26.229,127.686],[26.238,127.690],[26.25,127.700],[26.262,127.712],[26.28,127.724]],lab:[26.244,127.695]},
+ {n:'國道330號',w:5,p:[[26.2195,127.6955],[26.228,127.703],[26.24,127.713],[26.252,127.722],[26.266,127.736]],lab:[26.233,127.712]},
+ {n:'國道331號',w:5,p:[[26.2065,127.6515],[26.205,127.660],[26.205,127.672],[26.199,127.684],[26.19,127.70]]},
+ {n:'',w:4,p:[[26.2065,127.6515],[26.198,127.655],[26.186,127.657],[26.178,127.656],[26.177,127.650]]},
+ {n:'',w:4,p:[[26.2195,127.6955],[26.219,127.705],[26.217,127.7195]]}];
+const KOKU=[[26.2135,127.679],[26.2155,127.686],[26.2172,127.6925]];
+const AREA=[['那霸市',26.2045,127.7065,20],['浦添市',26.2445,127.7175,20],['豐見城市',26.168,127.676,18],['東海',26.25,127.648,20,1],['那霸港',26.2185,127.652,13,1],['泊港',26.2375,127.669,13,1],['漫湖',26.1945,127.6905,12,1],['首里',26.2125,127.7255,14]];
+const coast=[[26.150,127.662],[26.170,127.654],[26.178,127.6525],[26.186,127.6505],[26.190,127.637],[26.200,127.633],[26.212,127.637],[26.2145,127.652],[26.211,127.660],[26.2085,127.6675],[26.2095,127.6755],[26.2135,127.6715],[26.2185,127.6675],[26.2225,127.6685],[26.2265,127.6725],[26.229,127.6765],[26.2305,127.6795],[26.2335,127.6775],[26.2385,127.6755],[26.2455,127.6805],[26.2505,127.6885],[26.2555,127.6975],[26.2625,127.7055],[26.2685,127.7105],[26.282,127.7195]];
+const rail=ST.map(s=>[s[1],s[2]]);
+const BASE={x:0,y:0,w:600,h:640};let vb={...BASE};
+const pl=a=>a.map(p=>X(p[1]).toFixed(1)+','+Y(p[0]).toFixed(1)).join(' ');
+function drawMap(){
+  const one=cur!=='all',days=one?D.filter(d=>d.id===cur):D;
+  const map=$('#map'),sc=Math.min(1.7,Math.max(1,BASE.w/(map.clientWidth||600)));
+  const z=BASE.w/vb.w,f=v=>+(v*sc/Math.sqrt(z)).toFixed(2),t=v=>+(v*sc/z).toFixed(2);
+ map.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+  let s=`<rect x="-700" y="-700" width="2000" height="2000" fill="var(--seaf)"/>`;
+  s+=`<path d="M${pl(coast).split(' ').join(' L')} L1300 -700 L1300 1300 L${X(127.662)} 1300 Z" fill="var(--land)"/>`;
+  s+=`<path d="M${X(127.6755)} ${Y(26.2095)} C${X(127.680)} ${Y(26.2035)} ${X(127.686)} ${Y(26.197)} ${X(127.698)} ${Y(26.196)}" fill="none" stroke="var(--seaf)" stroke-width="${t(12)}" stroke-linecap="round"/>`;
+  s+=`<ellipse cx="${X(127.6425)}" cy="${Y(26.1765)}" rx="${(0.006*5600).toFixed(1)}" ry="${(0.004*5600).toFixed(1)}" fill="var(--land)"/>`;
+  AREA.forEach(a=>{if(z<1.4&&a[3]<14)return;s+=`<text x="${X(a[2])}" y="${Y(a[1])}" text-anchor="middle" font-size="${f(a[3])}" font-weight="700" letter-spacing="2" fill="${a[4]?'var(--sea)':'var(--muted)'}" opacity=".5">${a[0]}</text>`});
+  ROADS.forEach(r=>{s+=`<polyline points="${pl(r.p)}" fill="none" stroke="var(--road)" stroke-width="${t(r.w)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    if(r.lab&&z>=1.4)s+=`<text x="${X(r.lab[1])+t(8)}" y="${Y(r.lab[0])}" font-size="${f(11)}" fill="var(--muted)">${r.n}</text>`});
+  s+=`<polyline points="${pl(KOKU)}" fill="none" stroke="var(--muted)" stroke-width="${t(5)}" stroke-linecap="round" opacity=".55"/>`;
+  s+=`<text x="${X(127.6925)+t(6)}" y="${Y(26.2172)+t(16)}" text-anchor="start" font-size="${f(11)}" fill="var(--muted)" font-weight="700" opacity=".9">國際通</text>`;
+  s+=`<polyline points="${pl(rail)}" fill="none" stroke="var(--sea)" stroke-width="${t(3)}" stroke-dasharray="${t(6)} ${t(4)}" opacity=".8"/>`;
+  if(z>=2.2)ST.forEach((q,i)=>{s+=`<circle cx="${X(q[2])}" cy="${Y(q[1])}" r="${t(3.5)}" fill="var(--bg)" stroke="var(--sea)" stroke-width="${t(2)}"/><text x="${X(q[2])+t(5)}" y="${Y(q[1])+(i%2?t(14):-t(6))}" font-size="${f(11)}" fill="var(--sea)" paint-order="stroke" stroke="var(--land)" stroke-width="${t(3)}">${q[0]}</text>`});
+  /* markers */
+  const mk={};
+  days.forEach(d=>{
+    const st=vis(d);let num=0;const seq=[];
+    st.forEach(x=>{if(!x[4])num++;if(!x[3]||P[x[3]].off)return;seq.push(P[x[3]]);
+      const m=mk[x[3]]||(mk[x[3]]={c:d.c,nums:[]});if(one&&!x[4])m.nums.push(num);if(!one&&m.c!==d.c)m.c='var(--ink)'});
+    if(one)s+=`<polyline points="${seq.map(p=>X(p.lo)+','+Y(p.la)).join(' ')}" fill="none" stroke="${d.c}" stroke-width="${t(2.5)}" stroke-dasharray="${t(7)} ${t(5)}" stroke-linejoin="round" opacity=".7"/>`;
+  });
+  Object.entries(mk).sort((a,b)=>(a[0]===sel)-(b[0]===sel)).forEach(([k,m])=>{
+    const p=P[k],on=sel===k,x=X(p.lo),y=Y(p.la),r=t(on?15:(one&&m.nums.length>1?15:(one&&m.nums.length?11:8)));
+    const fill=p.sq?'var(--ink)':m.c,lab=m.nums.join('·');
+    s+=`<g data-k="${k}" style="cursor:pointer">`;
+    s+=p.sq?`<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" rx="${t(4)}" fill="${fill}" stroke="var(--bg)" stroke-width="${t(2.5)}"/>`:`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="var(--bg)" stroke-width="${t(2.5)}"/>`;
+    if(one&&lab)s+=`<text x="${x}" y="${y+t(lab.length>2?3.5:4.5)}" text-anchor="middle" font-size="${t(lab.length>2?10:12)}" font-weight="900" fill="var(--bg)">${lab}</text>`;
+    if(one||!p.hide||on||z>=1.8)s+=`<text x="${x+t(p.dx)}" y="${y+t(p.dy)}" text-anchor="${p.a}" font-size="${t(on?16:14)}" font-weight="${on?900:700}" fill="var(--ink)" paint-order="stroke" stroke="var(--land)" stroke-width="${t(4)}" stroke-linejoin="round">${esc(p.n)}</text>`;
+    s+=`</g>`;
+  });
+  map.innerHTML=s;
+}
+function zoomAt(k,cx,cy){
+  const nw=Math.min(BASE.w,Math.max(BASE.w/8,vb.w/k)),r=nw/vb.w;
+  if(cx==null){cx=vb.x+vb.w/2;cy=vb.y+vb.h/2}
+  vb={x:cx-(cx-vb.x)*r,y:cy-(cy-vb.y)*r,w:nw,h:vb.h*r};clampVb();drawMap();
+}
+function clampVb(){vb.x=Math.min(BASE.w-vb.w*.3,Math.max(-vb.w*.7,vb.x));vb.y=Math.min(BASE.h-vb.h*.3,Math.max(-vb.h*.7,vb.y))}
+function svgPt(e){const m=$('#map'),r=m.getBoundingClientRect(),sc=Math.max(vb.w/r.width,vb.h/r.height);
+  return{x:vb.x+(e.clientX-r.left-(r.width-vb.w/sc)/2)*sc,y:vb.y+(e.clientY-r.top-(r.height-vb.h/sc)/2)*sc,sc}}
+{
+  const m=$('#map'),pts=new Map();let moved=0,pinch=0;
+  m.addEventListener('wheel',e=>{e.preventDefault();const p=svgPt(e);zoomAt(e.deltaY<0?1.25:0.8,p.x,p.y)},{passive:false});
+  m.addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;if(pts.size===2){const a=[...pts.values()];pinch=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}});
+  m.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const o=pts.get(e.pointerId),dx=e.clientX-o.x,dy=e.clientY-o.y;
+    if(pts.size===1){if(Math.abs(dx)+Math.abs(dy)>2||moved){if(!moved){try{m.setPointerCapture(e.pointerId)}catch(x){}m.classList.add('drag')}moved+=Math.abs(dx)+Math.abs(dy);const sc=svgPt(e).sc;vb.x-=dx*sc;vb.y-=dy*sc;clampVb();m.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);pts.set(e.pointerId,{x:e.clientX,y:e.clientY})}}
+    else if(pts.size===2){pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const a=[...pts.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);moved=99;
+      if(pinch){const c=svgPt({clientX:(a[0].x+a[1].x)/2,clientY:(a[0].y+a[1].y)/2});zoomAt(d/pinch,c.x,c.y)}pinch=d}});
+  const up=e=>{pts.delete(e.pointerId);pinch=0;m.classList.remove('drag');if(pts.size===0&&moved>2)drawMap()};
+  m.addEventListener('pointerup',up);m.addEventListener('pointercancel',up);
+  m.addEventListener('click',e=>{if(moved>4){e.stopImmediatePropagation();moved=0}},true);
+  $('#zin').onclick=()=>zoomAt(1.5);$('#zout').onclick=()=>zoomAt(1/1.5);$('#zre').onclick=()=>{vb={...BASE};drawMap()};
+}
+function money(n){return '¥'+n.toLocaleString('en-US')}
+function drawDays(){
+  const days=cur==='all'?D:D.filter(d=>d.id===cur);
+  $('#days').innerHTML=days.map(d=>{
+    const st=vis(d),fare=st.reduce((a,x)=>a+(x[6]||0),0);
+    const n=st.filter(x=>!x[4]).length;
+    const pb=d.plans?`<div class="pl">${Object.entries(d.plans).map(([k,v])=>`<button class="pb ${k===plan?'on':''}" data-p="${k}">${esc(v)}</button>`).join('')}</div>`:'';
+    return `<section class="day" style="--c:${d.c}"><h2>${esc(d.t)}　${esc(d.h)}</h2><p class="sub">${esc(d.s)}</p>${pb}${wxCard(d.id)}
+    <div class="sum"><div><b>${n}</b><small>個停留點</small></div><div><b>${fare?money(fare):'¥320'}</b><small>${fare?'計程車估算':'單軌'}</small></div></div>
+    <ol class="tl">${st.map((x,i,a)=>{const num=a.slice(0,i+1).filter(y=>!y[4]).length;
+      return `<li><button class="st" data-k="${x[3]||''}" data-i="${d.id}-${i}"><span class="tm">${esc(x[0])}</span><span class="no ${x[4]?'mv':''}">${x[4]?'':num}</span><span class="nm">${esc(x[1])}</span><span class="ds">${esc(x[2])}${x[6]?`<span class="cost">約 ${money(x[6])}</span>`:''}</span>${x[5]?`<span class="tip">${esc(x[5])}</span>`:''}</button>${(x[3]&&!x[4]&&(x[9]||P[x[3]].h))?`<div class="hr">營業：${esc(x[9]||P[x[3]].h)}</div>`:''}${(x[3]&&!x[4])?`<a class="gm" href="${gm(x[8]||P[x[3]].q)}" target="_blank" rel="noopener">Google 地圖 ↗</a>`:''}${altHtml(x)}</li>`}).join('')}</ol></section>`;
+  }).join('');
+}
+
+let WX={days:{}};try{WX=JSON.parse(document.getElementById('wx').textContent)}catch(e){}
+const wxMan=()=>{try{return JSON.parse(localStorage.getItem('oki-wx')||'{}')}catch(e){return {}}};
+function wxCard(id){
+  const m=wxMan()[id],f=WX.days&&WX.days[id],w=m||f;
+  let body;
+  if(w){body=`<div class="wxm"><b>${esc(w.w)}</b><span>${esc(w.lo)}–${esc(w.hi)}°C</span><span>降雨 ${esc(w.pop)}%</span></div><div class="wxs">${m?'你手動輸入的':`${esc(WX.source||'')} ${esc(WX.updated||'')} 發布${f.rel?`・可信度 ${esc(f.rel)}（A 最準、E 最不準）`:''}`}</div>`}
+  else body=`<div class="wxm"><b>預報還沒出來</b><span>12 月平均約 17–22°C</span></div><div class="wxs">大約出發前 10 天會有預報，每天早上會自動更新</div>`;
+  return `<div class="wx" data-d="${id}"><div class="wxt">天氣</div>${body}<div class="wxb"><a class="gl" href="${esc(WX.url||'https://tenki.jp/forecast/10/50/9110/47201/10days.html')}" target="_blank" rel="noopener">看最新預報 ↗</a><button class="wxe" data-d="${id}">手動更新</button>${m?`<button class="wxc" data-d="${id}">改回自動</button>`:''}</div>
+  <form class="wxf" data-d="${id}" hidden><input name="w" placeholder="天氣，如：晴時々曇" value="${esc(w?w.w:'')}"><input name="lo" type="number" placeholder="低溫" value="${esc(w?w.lo:'')}"><input name="hi" type="number" placeholder="高溫" value="${esc(w?w.hi:'')}"><input name="pop" type="number" placeholder="降雨%" value="${esc(w?w.pop:'')}"><button>儲存</button></form></div>`;
+}
+function drawTips(){
+  let done={};try{done=JSON.parse(localStorage.getItem('oki-todo')||'{}')}catch(e){}
+  $('#todo').innerHTML=TODO.map((t,i)=>`<label class="ck ${done[i]?'done':''}"><input type="checkbox" data-t="${i}" ${done[i]?'checked':''}><span>${esc(t)}</span></label>`).join('');
+  const rows=[];D.forEach(d=>vis(d).forEach(x=>{if(x[6])rows.push([d.t.slice(0,5)+' '+x[1].replace('計程車',''),x[6]])}));
+  $('#fare').innerHTML=rows.map(r=>`<tr><td>${esc(r[0])}</td><td class="n">${money(r[1])}</td></tr>`).join('');
+  const sum=rows.reduce((a,r)=>a+r[1],0);
+  $('#fareSum').textContent=money(Math.round(sum*0.9/500)*500)+'–'+money(Math.round(sum*1.1/500)*500);
+}
+function show(v){
+  if(!['all','d1','d2','d3','tips'].includes(v))v='all';
+  cur=v;sel=null;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v===v));
+  $('#planView').hidden=v==='tips';$('#tipsView').hidden=v!=='tips';
+  if(v==='tips')drawTips();else{drawMap();drawDays();}
+  const h=v==='all'?'':'#'+v;
+  if(location.hash!==h){try{history.replaceState(null,'',h||location.pathname)}catch(e){}}
+  try{localStorage.setItem('oki-tab',v)}catch(e){}
+}
+function pick(k,btn){
+  sel=k||null;
+  if(k&&P[k]&&vb.w<BASE.w){vb.x=X(P[k].lo)-vb.w/2;vb.y=Y(P[k].la)-vb.h/2;clampVb()}
+  document.querySelectorAll('.st').forEach(b=>b.classList.toggle('on',btn?b===btn:(k&&b.dataset.k===k)));
+  drawMap();
+  if(!btn&&k){const b=document.querySelector(`.st[data-k="${k}"]`);if(b)b.scrollIntoView({block:'center',behavior:'smooth'})}
+}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;show(b.dataset.v);vb={...BASE};drawMap();const tg=b.dataset.v==='tips'?$('#tipsView'):$('#planView');tg.style.scrollMarginTop=($('.tabs').offsetHeight+8)+'px';requestAnimationFrame(()=>tg.scrollIntoView({behavior:'smooth',block:'start'}))});
+$('#days').addEventListener('submit',e=>{const f=e.target.closest('.wxf');if(!f)return;e.preventDefault();const m=wxMan(),v=Object.fromEntries(new FormData(f));if(!v.w){return}m[f.dataset.d]=v;try{localStorage.setItem('oki-wx',JSON.stringify(m))}catch(x){}drawDays()});
+$('#days').addEventListener('click',e=>{const we=e.target.closest('.wxe');if(we){const f=we.closest('.wx').querySelector('.wxf');f.hidden=!f.hidden;return}const wc=e.target.closest('.wxc');if(wc){const m=wxMan();delete m[wc.dataset.d];try{localStorage.setItem('oki-wx',JSON.stringify(m))}catch(x){}drawDays();return}const q=e.target.closest('.pb');if(q){plan=q.dataset.p;try{localStorage.setItem('oki-plan',plan)}catch(x){}sel=null;drawMap();drawDays();return}const b=e.target.closest('.st');if(!b)return;if(b.classList.contains('on')){b.classList.remove('on');sel=null;drawMap();return}pick(b.dataset.k,b)});
+$('#map').addEventListener('click',e=>{const g=e.target.closest('g[data-k]');if(g)pick(g.dataset.k)});
+$('#todo').addEventListener('change',e=>{const i=e.target.dataset.t;let done={};try{done=JSON.parse(localStorage.getItem('oki-todo')||'{}')}catch(x){}done[i]=e.target.checked;try{localStorage.setItem('oki-todo',JSON.stringify(done))}catch(x){}e.target.closest('.ck').classList.toggle('done',e.target.checked)});
+{let lw=0;const mro=new ResizeObserver(()=>{const w=$('#map').clientWidth;if(w&&Math.abs(w-lw)>20){lw=w;drawMap()}});mro.observe($('#map'))}
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+let start=location.hash.slice(1);if(!start){try{start=localStorage.getItem('oki-tab')||''}catch(e){}}
+show(start);
+}
+</script>
+<script>
+(function(){var standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,deferred=null;
+function q(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
+function say(t){q('.pwaState').forEach(function(e){e.textContent=t;e.hidden=!t})}
+function show(on){q('.pwaInstall').forEach(function(b){b.hidden=!on})}
+if('serviceWorker' in navigator&&location.protocol!=='file:'){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});
+ navigator.serviceWorker.ready.then(function(reg){if(!reg.active)return;navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.version)say(standalone?'✓ 已安裝，沒網路也能看':'✓ 已下載，沒網路也能開')});reg.active.postMessage('version')})})}
+addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;show(true)});
+addEventListener('appinstalled',function(){deferred=null;show(false);say('✓ 已安裝，從主畫面打開')});
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.pwaInstall');if(!b)return;
+ if(deferred){deferred.prompt();deferred.userChoice.then(function(){deferred=null;show(false)})}else{var t=q('.pwaTip')[0];if(t)t.hidden=!t.hidden}});
+document.addEventListener('DOMContentLoaded',function(){if(!standalone)show(true)});})();
+</script>
+</body>
+</html>
